@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectNest Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#080b14;color:#fff;font-family:Arial,sans-serif}
+.container{max-width:850px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:25px}
+button{padding:12px 16px;border:0;border-radius:8px;background:#7865ff;color:white;font-weight:bold;cursor:pointer}
+.logout{background:#333d52}
+.card{background:#121827;border:1px solid #29334a;padding:20px;border-radius:14px;margin:20px 0}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 14px;background:#0b1020;color:white;border:1px solid #35415b;border-radius:8px;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+label{font-size:14px;color:#c3cce0}
+.project{border-top:1px solid #29334a;padding:17px 0}
+.project h3{margin:0 0 8px}
+.project p{color:#aab5c9;overflow-wrap:anywhere}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.delete{background:#bd3548}
+.edit{background:#42577d}
+#message{margin:15px 0;color:#b9c3d8}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>ProjectNest Admin</h1>
+<button class="logout" id="logoutBtn">Logout</button>
+</header>
+
+<div id="message">Checking admin session...</div>
+
+<section class="card" id="editor" hidden>
+<h2 id="formTitle">Add New Project</h2>
+<form id="projectForm">
+<input type="hidden" id="projectId">
+
+<label>Project Title</label>
+<input id="title" required maxlength="120" placeholder="Enter project title">
+
+<label>Description</label>
+<textarea id="description" required maxlength="2000" placeholder="Project description"></textarea>
+
+<label>Category</label>
+<select id="category" required>
+<option value="XML">XML</option>
+<option value="Presets">Presets</option>
+<option value="Fonts">Fonts</option>
+<option value="Overlays">Overlays</option>
+<option value="Effects">Effects</option>
+</select>
+
+<label>Thumbnail Image URL</label>
+<input id="thumbnail" type="url" placeholder="https://example.com/image.jpg">
+
+<label>Download URL</label>
+<input id="download" type="url" required placeholder="https://drive.google.com/...">
+
+<button type="submit" id="saveBtn">Add Project</button>
+<button type="button" class="edit" id="cancelBtn" hidden>Cancel Edit</button>
+</form>
+</section>
+
+<section class="card" id="projectSection" hidden>
+<h2>All Projects</h2>
+<div id="projectsList">Loading projects...</div>
+</section>
+</div>
+
+<script>
+const message = document.getElementById("message");
+const editor = document.getElementById("editor");
+const projectSection = document.getElementById("projectSection");
+const form = document.getElementById("projectForm");
+const list = document.getElementById("projectsList");
+
+let projects = [];
+
+async function checkSession(){
+  try{
+    const response = await fetch("/api/admin/session",{
+      credentials:"same-origin"
+    });
+    const result = await response.json();
+
+    if(!response.ok || !result.authenticated){
+      window.location.replace("/admin.html");
+      return false;
+    }
+
+    editor.hidden = false;
+    projectSection.hidden = false;
+    message.textContent = "Welcome to your admin dashboard.";
+    return true;
+  }catch{
+    message.textContent = "Unable to verify admin session.";
+    return false;
+  }
+}
+
+async function loadProjects(){
+  list.textContent = "Loading projects...";
+
+  try{
+    const response = await fetch("/api/projects");
+    const result = await response.json();
+
+    if(!response.ok || !result.success) throw new Error();
+
+    projects = result.projects || [];
+    renderProjects();
+  }catch{
+    list.textContent = "Unable to load projects.";
+  }
+}
+
+function renderProjects(){
+  list.replaceChildren();
+
+  if(projects.length === 0){
+    list.textContent = "No projects added yet.";
+    return;
+  }
+
+  projects.forEach(project=>{
+    const item = document.createElement("div");
+    item.className = "project";
+
+    const heading = document.createElement("h3");
+    heading.textContent = project.title;
+
+    const description = document.createElement("p");
+    description.textContent = project.description || "";
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + project.category;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.className = "edit";
+    edit.textContent = "Edit";
+    edit.addEventListener("click",()=>editProject(project.id));
+
+    const remove = document.createElement("button");
+    remove.className = "delete";
+    remove.textContent = "Delete";
+    remove.addEventListener("click",()=>deleteProject(project.id));
+
+    actions.append(edit,remove);
+    item.append(heading,description,category,actions);
+    list.append(item);
+  });
+}
+
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const id = document.getElementById("projectId").value;
+  const data = {
+    title:document.getElementById("title").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    category:document.getElementById("category").value,
+    thumbnail_url:document.getElementById("thumbnail").value.trim(),
+    download_url:document.getElementById("download").value.trim()
+  };
+
+  if(id) data.id = Number(id);
+
+  const button = document.getElementById("saveBtn");
+  button.disabled = true;
+  message.textContent = "Saving project...";
+
+  try{
+    const response = await fetch("/api/admin/projects",{
+      method:id ? "PUT" : "POST",
+      credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(data)
+    });
+
+    const result = await response.json();
+    if(!response.ok || !result.success) throw new Error(result.error || "Save failed");
+
+    message.textContent = result.message;
+    resetForm();
+    await loadProjects();
+  }catch(error){
+    message.textContent = error.message || "Unable to save project.";
+  }
+
+  button.disabled = false;
+});
+
+function editProject(id){
+  const project = projects.find(item=>item.id === id);
+  if(!project) return;
+
+  document.getElementById("projectId").value = project.id;
+  document.getElementById("title").value = project.title;
+  document.getElementById("description").value = project.description || "";
+  document.getElementById("category").value = project.category;
+  document.getElementById("thumbnail").value = project.thumbnail_url || "";
+  document.getElementById("download").value = project.download_url;
+
+  document.getElementById("formTitle").textContent = "Edit Project";
+  document.getElementById("saveBtn").textContent = "Update Project";
+  document.getElementById("cancelBtn").hidden = false;
+  editor.scrollIntoView({behavior:"smooth"});
+}
+
+function resetForm(){
+  form.reset();
+  document.getElementById("projectId").value = "";
+  document.getElementById("formTitle").textContent = "Add New Project";
+  document.getElementById("saveBtn").textContent = "Add Project";
+  document.getElementById("cancelBtn").hidden = true;
+}
+
+document.getElementById("cancelBtn").addEventListener("click",resetForm);
+
+async function deleteProject(id){
+  if(!confirm("Are you sure you want to delete this project?")) return;
+
+  try{
+    const response = await fetch("/api/admin/projects",{
+      method:"DELETE",
+      credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({id})
+    });
+
+    const result = await response.json();
+    if(!response.ok || !result.success) throw new Error(result.error || "Delete failed");
+
+    message.textContent = result.message;
+    await loadProjects();
+  }catch(error){
+    message.textContent = error.message || "Unable to delete project.";
+  }
+}
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  await fetch("/api/admin/session",{
+    method:"DELETE",
+    credentials:"same-origin"
+  });
+  window.location.replace("/admin.html");
+});
+
+(async()=>{
+  if(await checkSession()) await loadProjects();
+})();
+</script>
+</body>
+</html>
+

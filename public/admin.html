@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectNest Admin Login</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #080b14;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+    .login {
+      width: 100%;
+      max-width: 390px;
+      padding: 32px;
+      background: #121827;
+      border: 1px solid #29334a;
+      border-radius: 18px;
+    }
+    h1 { margin: 0 0 8px; font-size: 27px; }
+    p { color: #9ca8bd; margin-bottom: 26px; }
+    input {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 16px;
+      border: 1px solid #35415b;
+      border-radius: 9px;
+      background: #0b1020;
+      color: white;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 9px;
+      background: #7865ff;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #message { margin-top: 18px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="login">
+    <h1>ProjectNest</h1>
+    <p>Admin Panel · Secure Login</p>
+
+    <form id="loginForm">
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter Admin Password"
+        autocomplete="current-password"
+        required
+      >
+      <button type="submit" id="loginBtn">Login to Dashboard</button>
+    </form>
+
+    <div id="message" role="status"></div>
+  </main>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginBtn");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      button.textContent = "Checking...";
+      message.textContent = "";
+
+      try {
+        const response = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            password: document.getElementById("password").value
+          })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          window.location.href = "/dashboard.html";
+        } else {
+          message.textContent = result.error || "Login failed";
+        }
+      } catch {
+        message.textContent = "Connection error. Please try again.";
+      }
+
+      button.disabled = false;
+      button.textContent = "Login to Dashboard";
+    });
+  </script>
+</body>
+</html>
