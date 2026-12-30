@@ -5,24 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ProjectNest Admin Dashboard</title>
 <style>
+:root{
+ --bg:#f8f7ff;--white:#fff;--purple:#9275df;
+ --deep:#7354c7;--text:#29243a;--muted:#827d91;
+ --border:#ebe7f5;--red:#e15b70;
+}
+
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#080b14;color:#fff;font-family:Arial,sans-serif}
-.container{max-width:850px;margin:auto}
+body{margin:0;padding:20px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+.container{max-width:1000px;margin:auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:25px}
-button{padding:12px 16px;border:0;border-radius:8px;background:#7865ff;color:white;font-weight:bold;cursor:pointer}
-.logout{background:#333d52}
-.card{background:#121827;border:1px solid #29334a;padding:20px;border-radius:14px;margin:20px 0}
-input,textarea,select{width:100%;padding:13px;margin:7px 0 14px;background:#0b1020;color:white;border:1px solid #35415b;border-radius:8px;font-size:15px}
+button{padding:12px 16px;border:0;border-radius:11px;background:var(--deep);color:white;font-weight:bold;cursor:pointer}
+.logout{background:#eeeaf7;color:var(--deep)}
+.card{background:var(--white);border:1px solid var(--border);padding:22px;border-radius:20px;margin:20px 0;box-shadow:0 8px 25px #4b37820b}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 14px;background:#fcfbff;color:var(--text);border:1px solid var(--border);border-radius:11px;font-size:15px}
 textarea{min-height:90px;resize:vertical}
-label{font-size:14px;color:#c3cce0}
-.project{border-top:1px solid #29334a;padding:17px 0}
+label{font-size:14px;color:var(--text);font-weight:bold}
+.project{border-top:1px solid var(--border);padding:17px 0}
 .project h3{margin:0 0 8px}
-.project p{color:#aab5c9;overflow-wrap:anywhere}
+.project p{color:var(--muted);overflow-wrap:anywhere}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
-.delete{background:#bd3548}
-.edit{background:#42577d}
-#message{margin:15px 0;color:#b9c3d8}
+.delete{background:var(--red)}
+.edit{background:#eeeaf7;color:var(--deep)}
+#message{margin:15px 0;color:var(--deep);font-weight:600}
+.stats{background:linear-gradient(120deg,#eee8ff,#fff);border:1px solid var(--border);padding:20px;border-radius:18px;margin:20px 0}
+.stats small{color:var(--muted);font-weight:600}
+.stats strong{display:block;font-size:32px;color:var(--deep);margin-top:5px}
+#projectSearch{margin:15px 0}
+header h1{color:var(--deep)}
+@media(max-width:550px){body{padding:14px}.card{padding:17px}.container{width:100%}}
 </style>
 </head>
 <body>
@@ -33,6 +45,10 @@ label{font-size:14px;color:#c3cce0}
 </header>
 
 <div id="message">Checking admin session...</div>
+<div class="stats">
+ <small>TOTAL PROJECTS</small>
+ <strong id="totalProjects">0</strong>
+</div>
 
 <section class="card" id="editor" hidden>
 <h2 id="formTitle">Add New Project</h2>
@@ -67,6 +83,7 @@ label{font-size:14px;color:#c3cce0}
 
 <section class="card" id="projectSection" hidden>
 <h2>All Projects</h2>
+<input id="projectSearch" type="search" placeholder="Search projects...">
 <div id="projectsList">Loading projects...</div>
 </section>
 </div>
@@ -77,6 +94,8 @@ const editor = document.getElementById("editor");
 const projectSection = document.getElementById("projectSection");
 const form = document.getElementById("projectForm");
 const list = document.getElementById("projectsList");
+const searchInput = document.getElementById("projectSearch");
+const totalProjects = document.getElementById("totalProjects");
 
 let projects = [];
 
@@ -121,12 +140,20 @@ async function loadProjects(){
 function renderProjects(){
   list.replaceChildren();
 
-  if(projects.length === 0){
+  totalProjects.textContent = projects.length;
+
+  const query = searchInput.value.trim().toLowerCase();
+  const filtered = projects.filter(project =>
+    [project.title, project.description, project.category]
+      .some(value => String(value || "").toLowerCase().includes(query))
+  );
+
+  if(filtered.length === 0){
     list.textContent = "No projects added yet.";
     return;
   }
 
-  projects.forEach(project=>{
+  filtered.forEach(project=>{
     const item = document.createElement("div");
     item.className = "project";
 
@@ -157,6 +184,8 @@ function renderProjects(){
     list.append(item);
   });
 }
+
+searchInput.addEventListener("input", renderProjects);
 
 form.addEventListener("submit",async event=>{
   event.preventDefault();
