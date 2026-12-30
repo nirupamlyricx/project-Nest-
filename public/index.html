@@ -3,172 +3,225 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b16">
-<title>ProjectNest — Creative Project Hub</title>
+<meta name="theme-color" content="#f7f5ff">
+<title>ProjectNest — Creative Resource Marketplace</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8560174772478769" crossorigin="anonymous"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080b16;color:#f5f7ff;font-family:Arial,sans-serif}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #20263a}
-.logo{font-size:25px;font-weight:800;color:#8b9cff}
-nav a{color:#bbb;text-decoration:none;margin-left:20px}
-.hero{text-align:center;padding:85px 20px 65px;background:radial-gradient(ellipse at top,#222c59,#080b16 70%)}
-.hero h1{font-size:clamp(35px,7vw,65px);margin-bottom:15px}
-.hero h1 span{color:#8b9cff}
-.hero p{color:#aab1c7;line-height:1.7}
-.search{margin:30px auto 0;max-width:520px}
-.search input{width:100%;padding:16px;border:1px solid #343d5b;border-radius:12px;background:#11182b;color:white;font-size:16px;outline:none}
-main{max-width:1100px;margin:auto;padding:35px 20px}
-.section-title{font-size:25px;margin-bottom:22px}
+:root{
+--bg:#f8f7ff;
+--white:#fff;
+--purple:#9275df;
+--deep:#7354c7;
+--text:#29243a;
+--muted:#827d91;
+--border:#ebe7f5;
+}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{height:76px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px;color:var(--deep)}
+.logo span{color:#b49ae9}
+nav{display:flex;gap:27px}
+nav a{text-decoration:none;color:#625d70;font-size:14px;font-weight:600}
+nav a:hover{color:var(--deep)}
+.hero{padding:85px 20px 75px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#e8ddff 0%,#f8f7ff 65%)}
+.eyebrow{display:inline-block;padding:9px 16px;background:#fff;border:1px solid #e8defb;border-radius:30px;color:var(--deep);font-size:12px;font-weight:700;margin-bottom:23px}
+.hero h1{font-size:clamp(37px,7vw,65px);line-height:1.12;letter-spacing:-2px;margin-bottom:18px}
+.hero h1 span{color:var(--purple)}
+.hero p{color:var(--muted);font-size:16px;line-height:1.8;max-width:600px;margin:auto}
+.search{max-width:570px;margin:30px auto 0;position:relative}
+.search input{width:100%;padding:18px 22px;border:1px solid #e4def0;border-radius:15px;background:#fff;color:var(--text);font-size:15px;outline:none;box-shadow:0 10px 35px #7861a817}
+.search input:focus{border-color:var(--purple)}
+main{max-width:1160px;margin:auto;padding:55px 22px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+.section-title{font-size:27px;letter-spacing:-.7px}
+.section-sub{color:var(--muted);font-size:13px;margin-top:7px}
 .categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
-.categories button{padding:10px 17px;border:1px solid #303955;border-radius:30px;background:#121a2d;color:#ddd;cursor:pointer}
-.categories button.active{background:#667cff;color:white}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
-.card{background:#11182a;border:1px solid #252e48;border-radius:16px;overflow:hidden}
-.thumb{height:145px;background:linear-gradient(135deg,#273c78,#754b9e);display:grid;place-items:center;font-size:45px}
-.card-content{padding:18px}
-.card h3{margin-bottom:9px}
-.card p{font-size:13px;color:#aab1c7;line-height:1.5}
-.tag{display:inline-block;margin:12px 0;padding:5px 10px;background:#222d50;color:#aabaff;border-radius:20px;font-size:12px}
-.download{display:block;text-align:center;background:#657cff;color:white;text-decoration:none;padding:11px;border-radius:9px;margin-top:12px}
-footer{text-align:center;padding:30px;color:#828ba5;border-top:1px solid #20263a;margin-top:50px}
-@media(max-width:600px){header{padding:18px 5%}nav a{margin-left:10px;font-size:13px}.hero{padding:65px 15px}}
-</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8560174772478769"
-     crossorigin="anonymous"></script>
+.categories button{padding:11px 19px;border:1px solid var(--border);border-radius:30px;background:#fff;color:#716a80;font-weight:600;cursor:pointer;transition:.2s}
+.categories button:hover{border-color:var(--purple);color:var(--deep)}
+.categories button.active{background:var(--deep);border-color:var(--deep);color:#fff;box-shadow:0 5px 15px #7354c733}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:23px}
+.card{background:#fff;border:1px solid var(--border);border-radius:19px;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 14px 35px #51407812}
+.thumb{height:175px;background:linear-gradient(135deg,#e8ddff,#d7c8f7);display:grid;place-items:center;font-size:48px;overflow:hidden}
+.card-content{padding:20px}
+.card h3{font-size:17px;margin-bottom:10px}
+.card p{font-size:13px;color:var(--muted);line-height:1.65;min-height:42px}
+.tag{display:inline-block;margin:15px 0 4px;padding:7px 12px;background:#f1edff;color:var(--deep);border-radius:20px;font-size:11px;font-weight:700}
+.download{display:block;text-align:center;background:var(--deep);color:#fff;text-decoration:none;padding:13px;border-radius:11px;margin-top:13px;font-size:13px;font-weight:700;transition:.2s}
+.download:hover{background:#5f42b4}
+.empty{grid-column:1/-1;padding:35px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:15px}
+.info{max-width:1116px;margin:0 auto 55px;padding:30px 25px;background:#eee9fc;border:1px solid #e4dcf6;border-radius:20px;text-align:center}
+.info h2{font-size:23px;margin-bottom:10px}
+.info p{color:#756d87;font-size:14px;line-height:1.7}
+footer{background:#fff;border-top:1px solid var(--border);text-align:center;padding:35px 20px;color:var(--muted);font-size:13px;line-height:2}
+footer h3{color:var(--deep);font-size:22px;margin-bottom:5px}
+footer a{color:var(--deep);text-decoration:none}
+@media(max-width:600px){
+header{height:66px;padding:0 5%}
+.logo{font-size:22px}
+nav{gap:13px}
+nav a{font-size:12px}
+.hero{padding:65px 17px 55px}
+.hero h1{letter-spacing:-1.5px}
+.hero p{font-size:14px}
+main{padding:40px 16px}
+.section-title{font-size:23px}
+.grid{grid-template-columns:1fr;gap:17px}
+.thumb{height:190px}
+.info{margin:0 16px 40px}
+}
+</style>
 </head>
+
 <body>
 <header>
-<div class="logo">ProjectNest.</div>
-<nav><a href="#">Home</a><a href="#projects">Projects</a></nav>
+<div class="logo">Project<span>Nest.</span></div>
+<nav>
+<a href="/">Home</a>
+<a href="#projects">Explore</a>
+</nav>
 </header>
 
 <section class="hero">
-<h1>Your Creative <span>Project Hub.</span></h1>
-<p>Discover premium editing projects, XML files, presets, fonts and creative resources.</p>
+<div class="eyebrow">✦ YOUR CREATIVE SPACE</div>
+<h1>Discover. Create.<br><span>Get Inspired.</span></h1>
+<p>Explore editing projects, XML files, presets, fonts and creative resources — all in one place.</p>
 <div class="search">
-<input type="search" id="search" placeholder="Search projects, fonts, presets...">
+<input type="search" id="search" placeholder="⌕  Search projects, fonts, presets...">
 </div>
 </section>
 
 <main id="projects">
+<div class="section-head">
+<div>
 <h2 class="section-title">Explore Resources</h2>
+<p class="section-sub">Find the perfect resources for your next creation.</p>
+</div>
+</div>
+
 <div class="categories">
-<button class="active" data-category="All">All</button>
+<button class="active" data-category="All">All Resources</button>
 <button data-category="XML">XML Projects</button>
 <button data-category="Presets">Presets</button>
 <button data-category="Fonts">Fonts</button>
 <button data-category="Overlays">Overlays</button>
 </div>
-<div class="grid" id="projectGrid"></div>
+
+<div class="grid" id="projectGrid">
+<div class="empty">Loading projects...</div>
+</div>
 </main>
+
+<section class="info">
+<h2>Your Creative Projects, One Place.</h2>
+<p>Discover useful resources and bring your creative ideas to life with ProjectNest.</p>
+</section>
 
 <footer>
 <h3>ProjectNest.</h3>
-<p style="margin-top:10px">Your Creative Projects, One Place.</p>
-<p style="margin-top:10px">Developed with ❤️ by Nirupam</p>
-<p style="margin-top:10px"><a href="/about.html">About Us</a> | <a href="/contact.html">Contact Us</a> | <a href="/terms.html">Terms & Conditions</a> | <a href="/privacy.html">Privacy Policy</a></p>
+<p>Your Creative Projects, One Place.</p>
+<p>Developed with ❤️ by Nirupam</p>
+<p>
+<a href="/about.html">About Us</a> |
+<a href="/contact.html">Contact Us</a> |
+<a href="/terms.html">Terms & Conditions</a> |
+<a href="/privacy.html">Privacy Policy</a>
+</p>
 </footer>
 
 <script>
-const grid = document.getElementById("projectGrid");
-const search = document.getElementById("search");
-let projects = [];
-let active = "All";
+const grid=document.getElementById("projectGrid");
+const search=document.getElementById("search");
+let projects=[];
+let active="All";
 
-function render() {
-  const q = search.value.toLowerCase();
+function render(){
+const q=search.value.toLowerCase();
+const filtered=projects.filter(p=>
+(active==="All"||p.category===active)&&
+[p.title,p.description,p.category].some(value=>
+String(value||"").toLowerCase().includes(q)
+)
+);
+grid.replaceChildren();
 
-  const filtered = projects.filter(p =>
-    (active === "All" || p.category === active) &&
-    [p.title, p.description, p.category].some(value =>
-      String(value || "").toLowerCase().includes(q)
-    )
-  );
-
-  grid.replaceChildren();
-
-  if (!filtered.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "No projects found.";
-    grid.append(empty);
-    return;
-  }
-
-  filtered.forEach(p => {
-    const card = document.createElement("article");
-    card.className = "card";
-
-    const thumb = document.createElement("div");
-    thumb.className = "thumb";
-
-    if (p.thumbnail_url) {
-      const img = document.createElement("img");
-      img.src = p.thumbnail_url;
-      img.alt = p.title;
-      img.loading = "lazy";
-      img.style.cssText = "width:100%;height:100%;object-fit:cover";
-      thumb.append(img);
-    } else {
-      thumb.textContent = "📁";
-    }
-
-    const content = document.createElement("div");
-    content.className = "card-content";
-
-    const title = document.createElement("h3");
-    title.textContent = p.title;
-
-    const description = document.createElement("p");
-    description.textContent = p.description || "";
-
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = p.category;
-
-    const link = document.createElement("a");
-    link.className = "download";
-    link.href = `/details.html?id=${p.id}`;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Download";
-
-    content.append(title, description, tag, link);
-    card.append(thumb, content);
-    grid.append(card);
-  });
+if(!filtered.length){
+const empty=document.createElement("div");
+empty.className="empty";
+empty.textContent="No projects found.";
+grid.append(empty);
+return;
 }
 
-async function loadProjects() {
-  grid.textContent = "Loading projects...";
+filtered.forEach(p=>{
+const card=document.createElement("article");
+card.className="card";
 
-  try {
-    const response = await fetch("/api/projects");
-    const result = await response.json();
+const thumb=document.createElement("div");
+thumb.className="thumb";
 
-    if (!response.ok || !result.success) {
-      throw new Error("Unable to load projects");
-    }
-
-    projects = result.projects || [];
-    render();
-  } catch {
-    grid.textContent = "Projects could not be loaded. Please try again later.";
-  }
+if(p.thumbnail_url){
+const img=document.createElement("img");
+img.src=p.thumbnail_url;
+img.alt=p.title;
+img.loading="lazy";
+img.style.cssText="width:100%;height:100%;object-fit:cover";
+thumb.append(img);
+}else{
+thumb.textContent="✦";
 }
 
-document.querySelectorAll(".categories button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelector(".categories .active")?.classList.remove("active");
-    btn.classList.add("active");
-    active = btn.dataset.category;
-    render();
-  });
+const content=document.createElement("div");
+content.className="card-content";
+
+const title=document.createElement("h3");
+title.textContent=p.title;
+
+const description=document.createElement("p");
+description.textContent=p.description||"Explore this creative resource.";
+
+const tag=document.createElement("span");
+tag.className="tag";
+tag.textContent=p.category;
+
+const link=document.createElement("a");
+link.className="download";
+link.href=`/details.html?id=${p.id}`;
+link.textContent="Explore Project →";
+
+content.append(title,description,tag,link);
+card.append(thumb,content);
+grid.append(card);
+});
+}
+
+async function loadProjects(){
+grid.textContent="Loading projects...";
+try{
+const response=await fetch("/api/projects");
+const result=await response.json();
+if(!response.ok||!result.success)throw new Error("Unable to load");
+projects=result.projects||[];
+render();
+}catch{
+grid.textContent="Projects could not be loaded. Please try again later.";
+}
+}
+
+document.querySelectorAll(".categories button").forEach(btn=>{
+btn.addEventListener("click",()=>{
+document.querySelector(".categories .active")?.classList.remove("active");
+btn.classList.add("active");
+active=btn.dataset.category;
+render();
+});
 });
 
-search.addEventListener("input", render);
+search.addEventListener("input",render);
 loadProjects();
-
-
 </script>
 </body>
 </html>
-mz
