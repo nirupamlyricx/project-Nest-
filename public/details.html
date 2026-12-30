@@ -1,62 +1,136 @@
-cat > public/details.html <<'EOF'
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f7ff">
 <title>Project Details | ProjectNest</title>
 <style>
-body{margin:0;padding:20px;background:#080b16;color:#fff;font-family:Arial;line-height:1.7}
-main{max-width:800px;margin:35px auto;background:#11182a;padding:25px;border-radius:16px}
-a{color:#9aabff}
-h1{color:#8b9cff}
-img{width:100%;max-height:400px;object-fit:contain}
-button{background:#657cff;color:white;padding:12px;border:0;border-radius:9px}
+:root{
+ --bg:#f8f7ff;--white:#fff;--purple:#9275df;
+ --deep:#7354c7;--text:#29243a;--muted:#827d91;
+ --border:#ebe7f5;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 16px 50px;
+ background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;line-height:1.7;
+}
+header{
+ max-width:1000px;margin:auto;
+ display:flex;justify-content:space-between;
+ align-items:center;padding:12px 0 30px;
+}
+.logo{font-size:25px;font-weight:800;color:var(--deep)}
+.back{
+ text-decoration:none;color:var(--deep);
+ font-weight:700;background:white;
+ padding:10px 17px;border:1px solid var(--border);
+ border-radius:12px;
+}
+main{max-width:850px;margin:20px auto}
+.card{
+ background:var(--white);border:1px solid var(--border);
+ border-radius:25px;padding:28px;
+ box-shadow:0 12px 35px rgba(75,55,130,.07);
+}
+.tag{
+ display:inline-block;background:#f0ebff;color:var(--deep);
+ padding:6px 13px;border-radius:30px;
+ font-size:13px;font-weight:700;
+}
+h1{font-size:clamp(27px,5vw,40px);line-height:1.2;margin:17px 0}
+.preview{
+ width:100%;max-height:440px;object-fit:contain;
+ border-radius:18px;background:#f5f2fc;margin:15px 0;
+}
+.description{color:var(--muted);white-space:pre-wrap}
+.download{
+ display:inline-block;margin-top:22px;
+ padding:14px 25px;background:var(--deep);
+ color:white;text-decoration:none;
+ border-radius:13px;font-weight:700;
+ box-shadow:0 7px 18px rgba(115,84,199,.22);
+}
+.download:hover{background:#6041b5}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:25px}
+@media(max-width:550px){
+ body{padding:15px 13px 35px}
+ .card{padding:20px;border-radius:20px}
+ header{padding-bottom:15px}
+}
 </style>
 </head>
 <body>
+<header>
+ <div class="logo">ProjectNest.</div>
+ <a class="back" href="/">← Back Home</a>
+</header>
+
 <main>
-<a href="/">← Back to Home</a>
-<div id="details">Loading project...</div>
+ <section class="card">
+  <div id="details">Loading project...</div>
+ </section>
 </main>
+
+<footer>Developed with ❤️ by Nirupam</footer>
+
 <script>
 async function loadDetails(){
  const box=document.getElementById("details");
  const id=new URLSearchParams(location.search).get("id");
- if(!id || !/^\d+$/.test(id)){box.textContent="Invalid project.";return;}
+
+ if(!id || !/^\d+$/.test(id)){
+  box.textContent="Invalid project.";
+  return;
+ }
+
  try{
   const r=await fetch("/api/projects");
   const data=await r.json();
+
+  if(!r.ok || !data.success) throw new Error();
+
   const p=(data.projects||[]).find(x=>String(x.id)===id);
-  if(!r.ok||!data.success||!p)throw new Error();
+  if(!p) throw new Error();
 
   document.title=p.title+" | ProjectNest";
+
+  const tag=document.createElement("span");
+  tag.className="tag";
+  tag.textContent=p.category;
+  box.append(tag);
+
   const h=document.createElement("h1");
   h.textContent=p.title;
   box.append(h);
 
   if(p.thumbnail_url){
    const img=document.createElement("img");
+   img.className="preview";
    img.src=p.thumbnail_url;
    img.alt=p.title;
+   img.loading="lazy";
    box.append(img);
   }
 
-  const category=document.createElement("p");
-  category.textContent="Category: "+p.category;
-  box.append(category);
-
   const desc=document.createElement("p");
+  desc.className="description";
   desc.textContent=p.description||"No description available.";
   box.append(desc);
 
   const link=document.createElement("a");
-  link.textContent="Download Project";
+  link.className="download";
+  link.textContent="Download Project ↗";
   link.href=p.download_url;
   link.target="_blank";
   link.rel="noopener noreferrer";
   box.append(link);
- }catch(e){box.textContent="Unable to load project.";}
+
+ }catch(e){
+  box.textContent="Unable to load project. Please try again later.";
+ }
 }
 loadDetails();
 </script>
