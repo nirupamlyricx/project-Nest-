@@ -111,6 +111,36 @@ border-radius:50%;animation:loaderSpin .8s linear infinite;
 }
 
 </style>
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: pageBlurOut .28s ease both;
+}
+
+::view-transition-new(root) {
+  animation: pageBlurIn .45s ease both;
+}
+
+@keyframes pageBlurOut {
+  from { opacity:1; filter:blur(0); }
+  to { opacity:0; filter:blur(8px); }
+}
+
+@keyframes pageBlurIn {
+  from { opacity:0; filter:blur(8px); }
+  to { opacity:1; filter:blur(0); }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation:none;
+  }
+}
+
 </head>
 
 <body>
