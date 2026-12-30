@@ -36,6 +36,35 @@ h1{font-size:clamp(27px,5vw,42px);line-height:1.2;margin:14px 0}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:35px}
 @media(max-width:750px){.related{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){body{padding:12px}.card{padding:18px;border-radius:19px}.project img{height:115px}header{padding-bottom:18px}}
+
+.card{
+ animation:detailsEnter .8s ease both;
+}
+@keyframes detailsEnter{
+ from{opacity:0;transform:translateY(35px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.project{
+ transition:transform .3s ease,box-shadow .3s ease;
+}
+.project:hover{
+ transform:translateY(-7px);
+ box-shadow:0 16px 36px #51407820;
+}
+.reveal{
+ opacity:0;
+ transform:translateY(30px);
+ transition:opacity 1s ease,transform 1s ease;
+}
+.reveal.visible{
+ opacity:1;
+ transform:translateY(0);
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .reveal{opacity:1;transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -126,7 +155,7 @@ async function loadDetails(){
 
   suggestions.forEach(item=>{
    const card=document.createElement("a");
-   card.className="project";
+   card.className="project reveal";
    card.href="/details.html?id="+encodeURIComponent(item.id);
 
    if(item.thumbnail_url){
@@ -150,6 +179,8 @@ async function loadDetails(){
    info.append(title,category);
    card.append(info);
    related.append(card);
+   if(revealObserver) revealObserver.observe(card);
+   else card.classList.add("visible");
   });
 
  }catch(e){
@@ -157,6 +188,18 @@ async function loadDetails(){
   related.textContent="Related projects unavailable.";
  }
 }
+const revealObserver = "IntersectionObserver" in window
+ ? new IntersectionObserver(entries => {
+     entries.forEach(entry => {
+       if(entry.isIntersecting){
+         entry.target.classList.add("visible");
+       } else {
+         entry.target.classList.remove("visible");
+       }
+     });
+   }, {threshold:0.08})
+ : null;
+
 loadDetails();
 </script>
 </body>

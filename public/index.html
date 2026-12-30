@@ -73,6 +73,18 @@ main{padding:40px 16px}
 .thumb{height:190px}
 .info{margin:0 16px 40px}
 }
+
+.hero .eyebrow,.hero h1,.hero p,.hero .search{animation:heroEnter .8s ease both}
+.hero h1{animation-delay:.12s}.hero p{animation-delay:.22s}.hero .search{animation-delay:.32s}
+@keyframes heroEnter{from{opacity:0;transform:translateY(45px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(45px);transition:opacity 1s ease,transform 1s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.skeleton{position:relative;overflow:hidden;background:#eeeaf7;border-radius:12px}
+.skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ffffffaa,transparent);animation:shimmer 1.4s infinite}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+.card{transition:transform .3s ease,box-shadow .3s ease}
+.card:hover{transform:translateY(-7px);box-shadow:0 16px 36px #51407820}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 
@@ -138,6 +150,37 @@ const search=document.getElementById("search");
 let projects=[];
 let active="All";
 
+const revealObserver = "IntersectionObserver" in window
+? new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+      } else {
+        entry.target.classList.remove("visible");
+      }
+    });
+  }, {threshold: 0.08, rootMargin: "0px 0px -25px 0px"})
+: null;
+
+document.querySelectorAll(".categories, .info").forEach(section => {
+  section.classList.add("reveal");
+  if (revealObserver) revealObserver.observe(section);
+  else section.classList.add("visible");
+});
+
+function showSkeletons() {
+  grid.innerHTML = Array.from({length: 4}, () =>
+    `<div class="card skeleton-card" aria-hidden="true">
+      <div class="thumb skeleton"></div>
+      <div class="card-content">
+        <div class="skeleton" style="height:16px;width:70%;margin-bottom:14px"></div>
+        <div class="skeleton" style="height:12px;width:100%;margin-bottom:9px"></div>
+        <div class="skeleton" style="height:12px;width:85%"></div>
+      </div>
+    </div>`
+  ).join("");
+}
+
 function render(){
 const q=search.value.toLowerCase();
 const filtered=projects.filter(p=>
@@ -158,7 +201,7 @@ return;
 
 filtered.forEach(p=>{
 const card=document.createElement("article");
-card.className="card";
+card.className="card reveal";
 
 const thumb=document.createElement("div");
 thumb.className="thumb";
@@ -195,11 +238,13 @@ link.textContent="Explore Project →";
 content.append(title,description,tag,link);
 card.append(thumb,content);
 grid.append(card);
+if (revealObserver) revealObserver.observe(card);
+else card.classList.add("visible");
 });
 }
 
 async function loadProjects(){
-grid.textContent="Loading projects...";
+showSkeletons();
 try{
 const response=await fetch("/api/projects");
 const result=await response.json();
