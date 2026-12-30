@@ -126,7 +126,7 @@ function render() {
 
     const link = document.createElement("a");
     link.className = "download";
-    link.href = p.download_url;
+    link.href = `/details.html?id=${p.id}`;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "Download";
