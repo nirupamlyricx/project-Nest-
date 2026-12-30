@@ -85,10 +85,44 @@ main{padding:40px 16px}
 .card{transition:transform .3s ease,box-shadow .3s ease}
 .card:hover{transform:translateY(-7px);box-shadow:0 16px 36px #51407820}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+#pageLoader{
+position:fixed;inset:0;z-index:9999;
+display:grid;place-items:center;
+background:radial-gradient(circle at 50% 40%,#eee7ff,#f8f7ff 70%);
+opacity:1;visibility:visible;
+transition:opacity .65s ease,visibility .65s ease;
+}
+#pageLoader.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loader-content{text-align:center;animation:loaderPop .7s ease both}
+.loader-logo{font-size:34px;font-weight:800;letter-spacing:-1.5px;color:#7354c7}
+.loader-logo span{color:#b49ae9}
+.loader-spinner{
+width:38px;height:38px;margin:25px auto 15px;
+border:3px solid #e3daf8;border-top-color:#7354c7;
+border-radius:50%;animation:loaderSpin .8s linear infinite;
+}
+.loader-content p{font-size:13px;color:#827d91;letter-spacing:.3px}
+@keyframes loaderSpin{to{transform:rotate(360deg)}}
+@keyframes loaderPop{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+#pageLoader{transition:none}
+.loader-content,.loader-spinner{animation:none}
+}
+
 </style>
 </head>
 
 <body>
+
+<div id="pageLoader" aria-label="Loading ProjectNest">
+  <div class="loader-content">
+    <div class="loader-logo">Project<span>Nest.</span></div>
+    <div class="loader-spinner"></div>
+    <p>Preparing your creative space...</p>
+  </div>
+</div>
+
 <header>
 <div class="logo">Project<span>Nest.</span></div>
 <nav>
@@ -145,6 +179,16 @@ main{padding:40px 16px}
 </footer>
 
 <script>
+
+const pageLoader = document.getElementById("pageLoader");
+
+function hidePageLoader(){
+  if(pageLoader) pageLoader.classList.add("hide");
+}
+
+window.addEventListener("load", hidePageLoader);
+setTimeout(hidePageLoader, 5000);
+
 const grid=document.getElementById("projectGrid");
 const search=document.getElementById("search");
 let projects=[];
